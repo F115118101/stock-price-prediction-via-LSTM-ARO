@@ -332,7 +332,7 @@ const SLIDES = [
     ${card('l2', 'LSTM2D 最終 MSE', '<p>唯一明顯變差（26 / 29 檔）</p>', {stat: '+27%', statTone: 'gold', tone: 'tone-gold'})}
   </div><div style="height:18px"></div>
   <div class="row">
-    ${table('opt', ['選出的 optimizer / lr（58 個）', '>論文模式', '>驗證集'], [['Adam / 0.01', '28', '36'], ['RMSprop / 0.01', '14', '13'], ['Adamax / 0.01', '6', '3'], ['SGD、Adagrad', '有', '0'], ['最終訓練 epochs', '50', '33–41']], {cls: 'fill', style: 'flex:1'})}
+    ${table('opt', ['選出的 optimizer / lr（58 個）', '>論文模式', '>驗證集'], [['Adam / 0.01', '28', '36'], ['RMSprop / 0.01', '14', '13'], ['Adamax / 0.01', '6', '3'], ['最終訓練 epochs', '50', '33–41']], {cls: 'fill', style: 'flex:1'})}
     <div class="col" style="width:470px;flex:none">
       ${card('why1', '挑到的架構比較穩定', '<p>驗證集的 fitness 和測試集無關，碰巧成分不會帶到測試成績。</p>', {tone: 'tone-green'})}
       ${card('why2', '最終訓練有 early stopping', '<p>還原驗證 loss 最低的權重，減少大學習率後期震盪。</p>', {tone: 'tone-blue'})}
@@ -343,7 +343,7 @@ const SLIDES = [
     ga: { title: 'GA：驗證集 ÷ 論文模式', explain: '<p>幾何平均 0.74、中位數 0.74；18 / 29 檔變好，Wilcoxon p = 0.022。</p>' },
     stab: { title: '穩定度', explain: '<p>選出架構的 seed 間標準差 ÷ 平均，中位數從 0.41 / 0.44 降到 0.24 / 0.23，接近固定架構的水準。</p>' },
     l2: { title: 'LSTM2D 變差', explain: '<p>幾何平均 1.27，29 檔中 26 檔變差（p &lt; 0.001）。固定架構不搜尋，兩種模式只差在最終訓練：驗證集模式用訓練段前 891 筆訓練，最後 100 筆（約 2021 年底）監控 val_loss，連續 10 個 epoch 沒改善就停並還原最佳權重。</p><table><tr><th>驗證集 ÷ 論文模式</th><th>幾何平均</th><th>變差檔數</th><th>p</th></tr><tr><td>LSTM1D</td><td>0.94</td><td>14 / 29</td><td>0.51</td></tr><tr><td><b>LSTM2D</b></td><td><b>1.27</b></td><td><b>26 / 29</b></td><td><b>&lt; 0.001</b></td></tr><tr><td>LSTM3D</td><td>1.02</td><td>16 / 29</td><td>0.31</td></tr><tr><td>ANN</td><td>1.07</td><td>18 / 29</td><td>0.75</td></tr></table><h3>不是「停得比較早」</h3><p>驗證集模式最終訓練實際跑的 epochs（上限 50，29 檔 × 5 seed）：</p><table><tr><th>模型</th><th>平均</th><th>中位數</th><th>跑滿 50</th></tr><tr><td>ANN</td><td>41.1</td><td>46</td><td>37%</td></tr><tr><td>LSTM1D</td><td>35.8</td><td>32</td><td>27%</td></tr><tr><td>LSTM2D</td><td>35.4</td><td>34</td><td>30%</td></tr><tr><td>LSTM3D</td><td>33.9</td><td>30</td><td>30%</td></tr></table><p>LSTM2D 停止的時間和其他模型差不多，LSTM3D 停得更早卻沒有變差，所以單純「太早停止」解釋不了。原因目前未明，需要另外實驗。</p>' },
-    opt: { title: '選出的設定', explain: '<p>搜尋時只訓練 20 epochs，學習率 0.01 收斂最快，兩種模式都以它為主。驗證集模式完全沒有選到 SGD 或 Adagrad。</p>' },
+    opt: { title: '選出的設定', explain: '<p>搜尋時只訓練 20 epochs，學習率 0.01 收斂最快，兩種模式都以它為主。驗證集模式完全沒有選到 SGD 或 Adagrad。</p><p>58 = 29 檔 × 2 種搜尋（GA、ARO），每個選出的架構算一次。完整計數：</p><table><tr><th>optimizer / lr</th><th>論文模式</th><th>驗證集</th></tr><tr><td>Adam / 0.01</td><td>28</td><td>36</td></tr><tr><td>RMSprop / 0.01</td><td>14</td><td>13</td></tr><tr><td>Adamax / 0.01</td><td>6</td><td>3</td></tr><tr><td>RMSprop / 0.001</td><td>3</td><td>4</td></tr><tr><td>Adam / 0.001</td><td>1</td><td>2</td></tr><tr><td>Adamax / 0.001</td><td>1</td><td>0</td></tr><tr><td>RMSprop / 0.0001</td><td>1</td><td>0</td></tr><tr><td>Adagrad / 0.01</td><td>2</td><td>0</td></tr><tr><td>SGD / 0.001</td><td>1</td><td>0</td></tr><tr><td>SGD / 0.00001</td><td>1</td><td>0</td></tr></table><p>SGD、Adagrad 在 20 epochs 內不一定收斂，結果很看初始權重；論文模式用測試集挑，偶爾會挑到碰巧好的這類設定（如 P10 的 MMM、VZ），重訓後誤差暴增。</p>' },
     why1: { title: '為什麼比較穩定？', explain: '<p>驗證集模式的 fitness 一樣會挑到「在驗證集上碰巧好」的候選，但這份好運和測試集無關，不會讓測試成績變差；同時驗證集上表現好的架構，多半本身就比較穩定。</p>' },
     why2: { title: 'early stopping 的效果', explain: '<p>學習率 0.01 的模型在後期容易震盪，固定跑滿 50 epochs 可能停在一個較差的位置。<code>restore_best_weights=True</code> 會回到驗證 loss 最低的那個 epoch。</p>', code: fullCode('fit_model') },
   } },
