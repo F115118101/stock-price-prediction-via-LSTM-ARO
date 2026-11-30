@@ -82,7 +82,7 @@ const MSFT = {"paper": {"actual": "M48.0,83.3 L60.5,149.9 L73.1,176.4 L85.6,196.
 const PER = {"LSTM-ARO": {"AXP": [24.29, 61.44, 17.81], "AMGN": [19.77, 33.5, 30.37], "AAPL": [22.73, 97.77, 23.5], "BA": [33.66, 98.27, 87.07], "CAT": [38.44, 27.61, 26.89], "CSCO": [0.99, 1.01, 1.09], "CVX": [23.97, 108.47, 157.42], "GS": [80.14, 193.56, 108.6], "HD": [62.53, 100.76, 82.9], "HON": [13.26, 15.75, 12.49], "IBM": [7.33, 8.37, 4.45], "INTC": [1.83, 5.04, 4.94], "JNJ": [5.7, 7.21, 4.85], "KO": [0.96, 2.67, 2.02], "JPM": [10.4, 8.33, 9.77], "MCD": [20.6, 50.65, 38.5], "MMM": [11.47, 547.78, 37.07], "MRK": [3.69, 18.97, 26.99], "MSFT": [63.32, 101.3, 134.47], "NKE": [14.07, 19.16, 16.59], "PG": [8.29, 9.05, 24.88], "TRV": [13.13, 19.01, 29.71], "UNH": [126.13, 266.78, 254.29], "CRM": [39.9, 40.43, 52.59], "VZ": [0.74, 42.74, 2.45], "V": [24.41, 21.56, 18.7], "WMT": [10.83, 14.83, 9.48], "DIS": [13.96, 26.79, 19.78], "DOW": [1.91, 3.47, 2.58]}, "LSTM-GA": {"AXP": [25.87, 64.68, 40.03], "AMGN": [20.27, 27.52, 28.92], "AAPL": [24.11, 54.76, 27.64], "BA": [40.22, 338.67, 96.83], "CAT": [36.33, 36.52, 40.65], "CSCO": [1.14, 1.2, 1.43], "CVX": [21.95, 131.56, 90.89], "GS": [80.83, 95.75, 70.45], "HD": [59.79, 121.2, 86.89], "HON": [14.59, 16.7, 16.1], "IBM": [7.29, 7.64, 4.68], "INTC": [1.99, 5.22, 6.98], "JNJ": [5.02, 8.81, 4.92], "KO": [0.93, 2.72, 2.02], "JPM": [12.93, 6.78, 16.68], "MCD": [21.52, 73.76, 21.9], "MMM": [10.38, 75.62, 20.48], "MRK": [2.35, 8.0, 18.7], "MSFT": [79.25, 89.78, 84.06], "NKE": [14.89, 38.21, 21.92], "PG": [8.04, 9.6, 10.51], "TRV": [13.08, 45.18, 11.92], "UNH": [96.37, 198.29, 198.31], "CRM": [52.95, 31.32, 50.94], "VZ": [0.73, 37.11, 1.56], "V": [25.67, 29.53, 19.15], "WMT": [11.05, 9.19, 8.08], "DIS": [14.59, 14.31, 25.84], "DOW": [2.0, 2.2, 4.72]}};
 const PER_PICK = ['JPM', 'CAT', 'IBM', 'AAPL', 'AXP', 'MSFT', 'CVX', 'VZ'];
 const PER_COLORS = ['#c99a27', '#9fb0c8', '#0b9d98'];
-const PER_NAMES = ['論文', '我們 · 論文模式', '我們 · 論文模式＋驗證集'];
+const PER_NAMES = ['論文', '我們 · 論文模式', '我們 · 驗證集模式'];
 const fmtMse = v => v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
 function tickerBars(model, tickers) {
   return `<div class="mini-row">${tickers.map(t => {
@@ -92,7 +92,7 @@ function tickerBars(model, tickers) {
 }
 function perTable(model) {
   const rows = Object.entries(PER[model]).map(([t, [a, b, c]]) => `<tr><td>${t}</td><td>${fmtMse(a)}</td><td>${fmtMse(b)}</td><td>${fmtMse(c)}</td><td>${(b / a).toFixed(2)}</td><td>${(c / a).toFixed(2)}</td></tr>`).join('');
-  return `<table><tr><th>股票</th><th>論文</th><th>論文模式</th><th>＋驗證集</th><th>論文模式 ÷ 論文</th><th>＋驗證集 ÷ 論文</th></tr>${rows}</table>`;
+  return `<table><tr><th>股票</th><th>論文</th><th>論文模式</th><th>驗證集模式</th><th>論文模式 ÷ 論文</th><th>驗證集模式 ÷ 論文</th></tr>${rows}</table>`;
 }
 function msftChart(mode) {
   const d = MSFT[mode];
@@ -100,6 +100,12 @@ function msftChart(mode) {
   const ty = MSFT.ticks.map(([v, y]) => `<text x="40" y="${y + 4}" text-anchor="end">${v}</text>`).join('');
   const tx = MSFT.xt.map(([x, lab], i) => `<text x="${x}" y="294" text-anchor="${i === 0 ? 'start' : i === 3 ? 'end' : 'middle'}">${lab}</text>`).join('');
   return `<svg viewBox="0 0 800 300" role="img" aria-label="MSFT 測試期最後 60 個交易日" style="width:100%;height:auto"><g stroke="#dfe6f0" stroke-width="1">${grid}</g><g font-size="12" fill="#5d6c84">${ty}${tx}</g><path d="${d.actual}" fill="none" stroke="#101a30" stroke-width="2.6"/><path d="${d.naive}" fill="none" stroke="#9fb0c8" stroke-width="1.8" stroke-dasharray="5 4"/><path d="${d.aro}" fill="none" stroke="#e07a2e" stroke-width="2"/></svg>`;
+}
+// learning lab 用的「÷ 論文」橫條圖：rows = [[名稱, 值1, 值2, …]]，值為 null 時不畫；紅色虛線 = 1.00
+function ratioChart(names, colors, rows, max = 2.6) {
+  const x = v => (v / max * 100).toFixed(1);
+  const legend = `<div class="legend" style="margin:10px 0 12px;display:flex;flex-wrap:wrap;gap:12px;font-size:12px">${names.map((n, i) => `<span><i style="display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:${colors[i]}"></i>${n}</span>`).join('')}</div>`;
+  return legend + rows.map(([n, ...v]) => `<div style="display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:center;margin:0 0 12px;font-size:12px"><b>${n}</b><div style="position:relative;display:grid;gap:3px"><span style="position:absolute;top:-3px;bottom:-3px;left:${(x(1) * .82).toFixed(1)}%;border-left:2px dashed #c2434a;z-index:1"></span>${v.map((y, i) => y == null ? '' : `<div style="display:flex;align-items:center;gap:6px"><div style="flex:none;width:82%;display:flex;align-items:center;gap:6px"><i style="display:block;flex:none;height:11px;border-radius:2px;width:${x(y)}%;background:${colors[i]}"></i><span>${y.toFixed(2)}</span></div></div>`).join('')}</div></div>`).join('');
 }
 const fullCode = (...names) => names.map(n => ({name: n, text: CODE[n] || `# 找不到 ${n}`}));
 
@@ -129,7 +135,7 @@ const SLIDES = [
   lesson: { explain: '<p>重現的重點不是把數字抄對，而是檢查論文的<b>結論</b>在相同條件下是否成立。我們除了照論文的流程跑一次，也用「測試集只在最後用一次」的方式跑一次，並加入 NAIVE 基準。</p>', source: SRC.plan + SRC.paper },
   items: {
     q1: { title: 'Q1：數字對得上嗎？', explain: '<p>比較方式：每一檔股票算「我們的 MSE ÷ 論文的 MSE」，再取 29 檔的幾何平均。1.00 表示完全一致。</p><p>WMT 在 2024 年 1 拆 3，論文當時的價格約為現在的 3 倍，所以比較時我們的 MSE 要 × 9。</p>' },
-    q2: { title: 'Q2：ARO 真的比較好嗎？', explain: '<p>論文的 LSTM-ARO 在搜尋超參數時直接用<b>測試集</b>誤差當 fitness，這會讓測試成績偏樂觀。我們另外跑一個驗證集版本，fitness 改用訓練集尾端的驗證集，並加上 early stopping，測試集只在最後評估一次。</p><p>ARO 與 GA 的比較用 Wilcoxon signed-rank 檢定（29 檔配對）。</p>' },
+    q2: { title: 'Q2：ARO 真的比較好嗎？', explain: '<p>論文的 LSTM-ARO 在搜尋超參數時直接用<b>測試集</b>誤差當 fitness，這會讓測試成績偏樂觀。我們另外跑一個驗證集模式，fitness 改用訓練集尾端的驗證集，並加上 early stopping，測試集只在最後評估一次。</p><p>ARO 與 GA 的比較用 Wilcoxon signed-rank 檢定（29 檔配對）。</p>' },
     q3: { title: 'Q3：NAIVE 基準', explain: '<p>NAIVE 的預測值就是前一天的收盤價，不需要訓練。股價有很強的延續性，這是預測隔天價格時最基本的比較對象。</p>' },
     plan: { title: '實驗規模', explain: '<p>29 檔（WBA 已下市）× 7 種模型（NAIVE、ANN、LSTM1D、LSTM2D、LSTM3D、LSTM-GA、LSTM-ARO）× 2 種評估模式 = 406 組。每組的 ANN／LSTM 都用 5 個 seed 重訓取平均。</p>' },
   } },
@@ -209,7 +215,7 @@ const SLIDES = [
   items: {
     budget: { title: '運算預算', explain: '<p>論文沒寫的訓練細節（epochs、batch、Dense 激活）由我們決定。論文也沒有提 seed 或重複次數，表格每格只有一個數字，所以「最終模型 seed 數」標為未寫明。</p><h3>Dense 激活：linear 還是 ReLU？</h3><p>先用 10 檔（AXP BA CVX HON JNJ MCD MSFT TRV VZ DIS）只跑 ANN、LSTM1D/2D/3D，每個模型 5 個 seed，兩種激活各跑一次，再和論文 Table 7–10 比較 40 格。</p><table><tr><th>40 格的中位數</th><th>linear</th><th>ReLU</th></tr><tr><td>MSE 和論文差幾倍</td><td><b>1.37</b></td><td>3.71</td></tr><tr><td>MSE 整體偏高</td><td><b>1.14 倍</b></td><td>3.71 倍</td></tr><tr><td>MAE／MAPE 差幾倍</td><td><b>1.20 / 1.19</b></td><td>2.01 / 2.02</td></tr><tr><td>R² 和論文的絕對差</td><td><b>0.068</b></td><td>0.747</td></tr><tr><td>模型名次 Spearman 相關</td><td>0.00</td><td>−0.20</td></tr><tr><td>seed 間標準差 ÷ 平均</td><td><b>0.25</b></td><td>0.37</td></tr></table><table><tr><th>MSE ÷ 論文</th><th>ANN</th><th>1D</th><th>2D</th><th>3D</th></tr><tr><td>linear</td><td>1.34</td><td>1.07</td><td>1.07</td><td>1.62</td></tr><tr><td>ReLU</td><td>5.31</td><td>3.79</td><td>3.00</td><td>4.14</td></tr></table><p>名次相關兩種都接近 0，算平手；數值大小 linear 和論文同一量級，ReLU 全面高 3～5 倍，因此採用 Keras 預設的 linear。這是拿論文的測試集結果來選設定，目的是重現論文，不是評估方法。</p>', source: SRC.relu },
     paper: { title: '論文模式', explain: '<p>論文 Fig. 2 的流程：每個候選架構訓練後，直接用測試集的誤差當 fitness。這等於用測試集挑超參數，挑出的分數是「在測試集上看起來最好的那一次」。</p><p>最終模型固定跑滿 50 epochs，不看驗證集。</p>', code: fullCode('fit_model') },
-    val: { title: '驗證集模式', explain: '<p>從訓練集最後 20% 切出驗證集，搜尋時只看驗證集。最終模型從訓練資料最後 10% 切出驗證資料做 early stopping（patience 10），並還原 val_loss 最低時的權重，實際平均訓練 33–41 epochs。測試集完全不參與挑選。</p><h3>這也多了變因</h3><p>和論文模式相比，驗證集模式同時改了三件事：① fitness 改用驗證集；② 搜尋加 early stopping（patience 5）；③ 最終訓練加 early stopping（patience 10），只用前 90% 訓練。</p><p>固定架構不做搜尋，兩種模式之間只差 ③，可以看出它的影響（我們 ÷ 論文）：</p><table><tr><th>模型</th><th>論文模式</th><th>驗證集</th><th>變化</th></tr><tr><td>LSTM1D</td><td>0.93</td><td>0.87</td><td>不顯著</td></tr><tr><td>ANN</td><td>1.10</td><td>1.18</td><td>不顯著</td></tr><tr><td>LSTM3D</td><td>1.46</td><td>1.49</td><td>不顯著</td></tr><tr><td>LSTM2D</td><td>0.92</td><td>1.17</td><td>變差（26 / 29 檔）</td></tr></table><p>③ 沒有讓固定架構系統性變好，所以 GA／ARO 的改善應該主要來自改用驗證集挑架構；但 ① 和 ② 沒有分開跑，無法完全拆開。</p>', code: fullCode('fit_model') },
+    val: { title: '驗證集模式', explain: '<p>從訓練集最後 20% 切出驗證集，搜尋時只看驗證集。最終模型從訓練資料最後 10% 切出驗證資料做 early stopping（patience 10），並還原 val_loss 最低時的權重，實際平均訓練 33–41 epochs。測試集完全不參與挑選。</p><h3>這也多了變因</h3><p>和論文模式相比，驗證集模式同時改了三件事：① fitness 改用驗證集；② 搜尋加 early stopping（patience 5）；③ 最終訓練加 early stopping（patience 10），只用前 90% 訓練。</p><p>固定架構不做搜尋，兩種模式之間只差 ③，可以看出它的影響（我們 ÷ 論文）：</p><table><tr><th>模型</th><th>論文模式</th><th>驗證集模式</th><th>變化</th></tr><tr><td>LSTM1D</td><td>0.93</td><td>0.87</td><td>不顯著</td></tr><tr><td>ANN</td><td>1.10</td><td>1.18</td><td>不顯著</td></tr><tr><td>LSTM3D</td><td>1.46</td><td>1.49</td><td>不顯著</td></tr><tr><td>LSTM2D</td><td>0.92</td><td>1.17</td><td>變差（26 / 29 檔）</td></tr></table><p>③ 沒有讓固定架構系統性變好，所以 GA／ARO 的改善應該主要來自改用驗證集挑架構；但 ① 和 ② 沒有分開跑，無法完全拆開。</p>', code: fullCode('fit_model') },
     final: { title: '最終評估', explain: '<p>所有模型（ANN、LSTM1D/2D/3D 與搜尋出的架構）都走同一個 <code>final_eval()</code>：重訓 5 次（seed 42–46），在測試集上評估，指標取平均並記錄標準差。這是我們報告的主要數字（<code>MSE</code>）；搜尋時那一次的 MSE 另外記為 <code>best_fitness</code>。</p><p>訓練資料：論文模式用整個訓練段（991 筆）跑滿 50 epochs；驗證集模式用前 891 筆訓練，最後 100 筆監控 early stopping。</p><h3>seed 什麼時候換？</h3><table><tr><th>seed</th><th>用途</th></tr><tr><td>搜尋 seed（每檔一個）</td><td>初始族群 X0 與演算法亂數</td></tr><tr><td>搜尋 seed + crc32(架構)</td><td>每個候選架構只訓練 1 次</td></tr><tr><td>42–46</td><td>最終評估重訓 5 次取平均</td></tr></table><h3>為什麼要 5 個 seed？</h3><p>小型 LSTM 對初始權重很敏感。同一架構換 seed 的 MSE 標準差約為平均的 15–44%，只跑一次的結果可能剛好很好或很差。</p><h3>評估指標（Eq. 21–24）</h3><p>MSE、MAE、MAPE、R²，都在原始價格尺度計算。MAPE 以比例回報（0.02 = 2%），和論文表格格式一致；R² = 1 − SSE / SST。預測圖用 5 個 seed 的平均預測值。</p>', code: fullCode('final_eval', 'fit_model', 'metrics') },
   } },
 
@@ -261,7 +267,7 @@ const SLIDES = [
     space: { title: '9 維搜尋空間（Table 6）', explain: '<p>每一維都是離散選項。總組合數約 20 × (1 + 20) × (1 + 20) × 20 × 5 × 5 × 5 ≈ 2,200 萬種（不計重複）。我們每檔只評估約 60–80 個。</p><p>不存在的 LSTM 層，其神經元數（x₂ 或 x₄）不影響架構，所以不同的 x 可能對應到同一個架構。</p>', code: fullCode('SEARCH_SPACE'), widget: 'decode' },
     example: { title: '解碼範例', explain: '<p><code>int(v × 選項數)</code> 把 [0, 1) 映射到第 0 … 選項數−1 個選項；v = 1.0 時夾回最後一個。逐維計算：</p><table><tr><th>維度</th><th>計算</th><th>結果</th></tr><tr><td>x₀</td><td>int(0.62×20)=12</td><td>13 個神經元</td></tr><tr><td>x₁</td><td>int(0.71×2)=1</td><td>有第 2 層</td></tr><tr><td>x₂</td><td>int(0.33×20)=6</td><td>7 個神經元</td></tr><tr><td>x₃</td><td>int(0.12×2)=0</td><td>沒有第 3 層</td></tr><tr><td>x₅</td><td>int(0.48×20)=9</td><td>Dense 10</td></tr><tr><td>x₆</td><td>int(0.25×5)=1</td><td>Dropout 0.4</td></tr><tr><td>x₇</td><td>int(0.30×5)=1</td><td>Adam</td></tr><tr><td>x₈</td><td>int(0.05×5)=0</td><td>lr 0.01</td></tr></table>', code: fullCode('decode', 'hp_to_arch'), widget: 'decode' },
     fitness: { title: 'Fitness：每評估一個候選 x', explain: '<ol><li>解碼成架構；同樣的架構評估過就直接回傳上次的 MSE。</li><li>清掉前一個模型（<code>clear_session()</code>），用由架構決定的 seed 固定亂數。</li><li>建立 LSTM，訓練 20 epochs（驗證集模式另加 early stopping，patience 5）。</li><li>預測 eval 集，換回原始價格後算 MSE。</li><li>寫入快取與 <code>candidates.jsonl</code>；斷線重跑時讀回，最多損失正在訓練的那一個模型。</li></ol><p>eval 集由 <code>prepare()</code> 決定：論文模式 = 測試集；驗證集模式 = 訓練集最後 20%，此時候選模型只用前 80% 訓練。</p><h3>為什麼叫 fitness 不叫 loss？</h3><p>GA 傳統上 fitness 越大越好，但 ARO 原論文與本論文 Fig. 2 都把「要最小化的目標函數值」稱為 fitness，我們沿用。它也不是訓練 loss：訓練 loss 是正規化尺度、在訓練資料上的 MSE；fitness 是訓練完以後在 eval 集上換回美元的 MSE。</p>', code: fullCode('Fitness', 'fit_model') },
-    cache: { title: '快取', explain: '<p>族群收斂後，很多兔子／染色體會解碼成同一個架構。用 <code>arch_key()</code>（架構的 JSON 字串）當 key，直接回傳舊的 MSE。</p><p>GA 收斂得比較快，重複較多，所以實際訓練數比 ARO 少。</p><table><tr><th>實際訓練數（29 檔）</th><th>論文模式</th><th>驗證集</th><th>15 × 15</th></tr><tr><td>呼叫次數</td><td>110</td><td>110</td><td>240</td></tr><tr><td>ARO 平均（範圍）</td><td>81.3（48–96）</td><td>80.8（56–96）</td><td>166.9（123–196）</td></tr><tr><td>GA 平均（範圍）</td><td>61.7（49–79）</td><td>62.0（46–75）</td><td>125.8（97–158）</td></tr></table><p>來源：<code>all_results.csv</code> 的 <code>n_calls</code>、<code>n_trained</code>。</p>', code: fullCode('arch_key') },
+    cache: { title: '快取', explain: '<p>族群收斂後，很多兔子／染色體會解碼成同一個架構。用 <code>arch_key()</code>（架構的 JSON 字串）當 key，直接回傳舊的 MSE。</p><p>GA 收斂得比較快，重複較多，所以實際訓練數比 ARO 少。</p><table><tr><th>實際訓練數（29 檔）</th><th>論文模式</th><th>驗證集模式</th><th>15 × 15</th></tr><tr><td>呼叫次數</td><td>110</td><td>110</td><td>240</td></tr><tr><td>ARO 平均（範圍）</td><td>81.3（48–96）</td><td>80.8（56–96）</td><td>166.9（123–196）</td></tr><tr><td>GA 平均（範圍）</td><td>61.7（49–79）</td><td>62.0（46–75）</td><td>125.8（97–158）</td></tr></table><p>來源：<code>all_results.csv</code> 的 <code>n_calls</code>、<code>n_trained</code>。</p>', code: fullCode('arch_key') },
     seed: { title: '架構決定 seed', explain: '<p>seed = 股票的搜尋 seed + crc32(架構 key) mod 100,000。這讓 GA 和 ARO 若評估到同一個架構，得到完全相同的 MSE，比較才公平；也讓中斷續跑的結果和一次跑完相同。</p>' },
   } },
 
@@ -292,7 +298,7 @@ const SLIDES = [
   </div>`,
   lesson: { explain: '<p>固定架構（LSTM1D／2D／3D、ANN）不做超參數搜尋，兩種模式的 MSE 都和論文同一量級，表示資料、前處理、模型結構都對得上。</p><p>差距集中在 GA／ARO：論文模式約為論文的 2 倍，驗證集模式約 1.5 倍。但論文模式搜尋時的 <code>best_fitness</code> 和論文幾乎一致，論文報告的很可能就是這個數字。接下來兩頁說明原因。</p><p>幾何平均之下各檔差異很大，可到「動態演算」逐檔查看。</p>', widget: 'perTicker', source: SRC.results },
   items: {
-    ratio: { title: 'MSE ÷ 論文', widget: 'perTicker', explain: '<p>每一檔先算「我們 ÷ 論文」，再取 29 檔的幾何平均（比值適合用幾何平均，不會被少數極端值主導）。WMT 已乘 9 換算分割。</p><table><tr><th>模型</th><th>論文模式</th><th>（中位數）</th><th>驗證集</th></tr><tr><td>LSTM1D</td><td>0.93</td><td>1.01</td><td>0.87</td></tr><tr><td>LSTM2D</td><td>0.92</td><td>1.05</td><td>1.17</td></tr><tr><td>ANN</td><td>1.10</td><td>0.95</td><td>1.18</td></tr><tr><td>LSTM3D</td><td>1.46</td><td>1.40</td><td>1.49</td></tr><tr><td>LSTM-GA</td><td>2.00</td><td>1.75</td><td>1.48</td></tr><tr><td>LSTM-ARO</td><td>2.19</td><td>1.69</td><td>1.58</td></tr></table><p>固定架構不做搜尋，兩種模式的差別只在最終訓練：驗證集模式只用訓練段前 90%，最後 10% 監控 early stopping。只有 LSTM2D 顯著變差（26 / 29 檔），其他三個的差異都不顯著。</p>' },
+    ratio: { title: 'MSE ÷ 論文', widget: 'perTicker', explain: '<p>每一檔先算「我們 ÷ 論文」，再取 29 檔的幾何平均（比值適合用幾何平均，不會被少數極端值主導）。WMT 已乘 9 換算分割。</p><table><tr><th rowspan="2">模型</th><th colspan="2">論文模式</th><th colspan="2">驗證集模式 10×10</th><th colspan="2">驗證集模式 15×15</th></tr><tr><th>幾何</th><th>中位</th><th>幾何</th><th>中位</th><th>幾何</th><th>中位</th></tr><tr><td>LSTM1D</td><td>0.93</td><td>1.01</td><td>0.87</td><td>0.84</td><td>0.87</td><td>0.84</td></tr><tr><td>LSTM2D</td><td>0.92</td><td>1.05</td><td>1.17</td><td>1.20</td><td>1.17</td><td>1.20</td></tr><tr><td>ANN</td><td>1.10</td><td>0.95</td><td>1.18</td><td>1.05</td><td>1.18</td><td>1.05</td></tr><tr><td>LSTM3D</td><td>1.46</td><td>1.40</td><td>1.49</td><td>1.50</td><td>1.49</td><td>1.50</td></tr><tr><td>LSTM-GA</td><td>2.00</td><td>1.75</td><td>1.48</td><td>1.31</td><td>1.27</td><td>1.12</td></tr><tr><td>LSTM-ARO</td><td>2.19</td><td>1.69</td><td>1.58</td><td>1.36</td><td>1.46</td><td>1.32</td></tr></table><p>固定架構不受搜尋預算影響，15 × 15 沿用驗證集模式 10 × 10 的數字。</p><h3>比論文好的檔數</h3><table><tr><th>比論文好的檔數（/29）</th><th>論文模式</th><th>驗證集模式</th><th>15 × 15</th></tr><tr><td>LSTM1D</td><td>14</td><td>18</td><td>18</td></tr><tr><td>LSTM2D</td><td>14</td><td>13</td><td>13</td></tr><tr><td>ANN</td><td>15</td><td>14</td><td>14</td></tr><tr><td>LSTM3D</td><td>6</td><td>7</td><td>7</td></tr><tr><td>LSTM-GA</td><td>4</td><td>7</td><td>9</td></tr><tr><td>LSTM-ARO</td><td>3</td><td>8</td><td>6</td></tr></table><h3>只用 1 個 seed 會怎樣？（論文模式）</h3><p>論文每個模型看起來只訓練一次。下圖比較同一份論文模式結果的三種取法：</p>' + ratioChart(['5 個 seed 平均（主要結果）', '只取 seed 42', '搜尋時那一次（best_fitness）'], ['#9fb0c8', '#e07a2e', '#c99a27'], [['LSTM1D', .93, 1.18, null], ['LSTM2D', .92, .81, null], ['ANN', 1.10, 1.41, null], ['LSTM3D', 1.46, 1.26, null], ['LSTM-GA', 2.00, 1.62, 1.04], ['LSTM-ARO', 2.19, 1.96, 1.18]]) + '<table><tr><th>單一 seed ÷ 論文</th><th>seed 42</th><th>5 個 seed 的範圍</th></tr><tr><td>LSTM1D</td><td>1.18</td><td>0.69–1.18</td></tr><tr><td>LSTM2D</td><td>0.81</td><td>0.79–1.02</td></tr><tr><td>ANN</td><td>1.41</td><td>0.85–1.41</td></tr><tr><td>LSTM3D</td><td>1.26</td><td>1.17–1.88</td></tr><tr><td>LSTM-GA</td><td>1.62</td><td>1.54–1.77</td></tr><tr><td>LSTM-ARO</td><td>1.96</td><td>1.67–2.50</td></tr></table><ul><li><b>固定架構</b>：只用 1 個 seed，比值會在 0.7–1.9 之間跳動，換哪個 seed 結論就可能不同，所以主要結果用 5 個 seed 平均。</li><li><b>GA／ARO</b>：選出的架構不管取哪一個 seed 重訓，都是論文的 1.5–2.5 倍；只有「搜尋時那一次」（同一次訓練拿來挑、也拿來報告）接近論文的 1.04／1.18。差距來自挑選本身，不是 seed 數。</li></ul><p>固定架構不做搜尋，兩種模式的差別只在最終訓練：驗證集模式只用訓練段前 90%，最後 10% 監控 early stopping。只有 LSTM2D 顯著變差（26 / 29 檔），其他三個的差異都不顯著。</p>' },
     fitness: { title: 'best_fitness', explain: '<p><code>best_fitness</code> 是 Fitness 在搜尋過程中回傳的最小 MSE。論文模式下 eval 集就是測試集，所以它是「用測試集挑出來的那一次訓練」在測試集上的成績，和論文的流程完全相同。</p><p>驗證集模式的 best_fitness 是驗證集（2021 年前後）的 MSE，價格水準和測試集不同，不能和論文直接比，所以不列。</p>' },
   } },
 
@@ -319,31 +325,32 @@ const SLIDES = [
     m2: { title: '挑選', explain: '<p>從約 80 個候選中取最小值，會偏向「架構還可以、這次又剛好很幸運」的候選。</p>', widget: 'selection' },
     m3: { title: '重訓', explain: '<p>重訓時運氣成分重新抽一次，平均下來就失去了挑選時的好運。</p>', widget: 'selection' },
     gap: { title: '重訓落差', explain: '<p>每一檔算「5-seed 平均 MSE ÷ best_fitness」，29 檔的中位數約 1.5。</p>' },
-    cv: { title: 'seed 間波動', explain: '<p>固定架構的 seed 間波動：LSTM2D 0.15、LSTM3D 0.20、LSTM1D 0.26、ANN 0.30。搜尋選出的架構更不穩定，因為挑選過程偏好「這次剛好好」的架構。</p>' },
+    cv: { title: 'seed 間波動', explain: '<p>固定架構的 seed 間波動：LSTM2D 0.15、LSTM3D 0.20、LSTM1D 0.26、ANN 0.30。搜尋選出的架構更不穩定，因為挑選過程偏好「這次剛好好」的架構。</p><table><tr><th>seed 間標準差 ÷ 平均（中位數）</th><th>論文模式</th><th>驗證集模式</th></tr><tr><td>LSTM2D</td><td>0.15</td><td>0.23</td></tr><tr><td>LSTM3D</td><td>0.20</td><td>0.15</td></tr><tr><td>LSTM1D</td><td>0.26</td><td>0.41</td></tr><tr><td>ANN</td><td>0.30</td><td>0.40</td></tr><tr><td>LSTM-ARO</td><td>0.41</td><td>0.24</td></tr><tr><td>LSTM-GA</td><td>0.44</td><td>0.23</td></tr></table><p>驗證集模式的固定架構因 early stopping 停在不同 epoch，LSTM1D、ANN 的波動反而變大。</p>' },
     worst: { title: '落差最大的例子', explain: '<p>共同點：神經元很少（1 個）、SGD 或 Adagrad 這類在 20 epochs 內不一定收斂的設定。這些架構在某個 seed 下碰巧很好，就被選中。</p>' },
   } },
 
 // 11 驗證集模式
-{ section: S3, phase: 'three', title: '改用驗證集挑架構，GA / ARO 反而更好', source: 'djia_results.md §8.1、§8.3',
-  html: `<div class="impl-body"><div class="grid4" style="height:190px">
+{ section: S3, phase: 'three', title: '驗證集挑出的架構較穩定，重訓後 GA / ARO 誤差低約 3 成', source: 'djia_results.md §8.1、§8.3',
+  html: `<div class="impl-body"><p class="impl-lead" style="margin:0 0 12px">驗證集模式 ÷ 我們的論文模式（兩者都是 5 個 seed 重訓後的測試 MSE，29 檔幾何平均）</p>
+  <div class="grid4" style="height:170px">
     ${card('aro', 'ARO 最終 MSE', '<p>21 / 29 檔變好</p>', {stat: '−28%'})}
     ${card('ga', 'GA 最終 MSE', '<p>18 / 29 檔變好</p>', {stat: '−26%'})}
     ${card('stab', 'seed 間波動 ARO / GA', '<p>論文模式為 41% / 44%</p>', {stat: '24 / 23%'})}
     ${card('l2', 'LSTM2D 最終 MSE', '<p>唯一明顯變差（26 / 29 檔）</p>', {stat: '+27%', statTone: 'gold', tone: 'tone-gold'})}
   </div><div style="height:18px"></div>
   <div class="row">
-    ${table('opt', ['選出的 optimizer / lr（58 個）', '>論文模式', '>驗證集'], [['Adam / 0.01', '28', '36'], ['RMSprop / 0.01', '14', '13'], ['Adamax / 0.01', '6', '3'], ['最終訓練 epochs', '50', '33–41']], {cls: 'fill', style: 'flex:1'})}
+    ${table('opt', ['選出的 optimizer / lr（58 個）', '>論文模式', '>驗證集模式'], [['Adam / 0.01', '28', '36'], ['RMSprop / 0.01', '14', '13'], ['Adamax / 0.01', '6', '3'], ['最終訓練 epochs', '50', '33–41']], {cls: 'fill', style: 'flex:1'})}
     <div class="col" style="width:470px;flex:none">
       ${card('why1', '挑到的架構比較穩定', '<p>驗證集的 fitness 和測試集無關，碰巧成分不會帶到測試成績。</p>', {tone: 'tone-green'})}
       ${card('why2', '最終訓練有 early stopping', '<p>還原驗證 loss 最低的權重，減少大學習率後期震盪。</p>', {tone: 'tone-blue'})}
     </div></div></div>`,
-  lesson: { explain: '<p>驗證集版本改了三件事：① fitness 改用驗證集；② 搜尋加 early stopping（patience 5，監控驗證集）；③ 最終訓練加 early stopping（patience 10，只用訓練段前 90%，最後 10% 監控）。結果 GA／ARO 的最終 MSE 平均下降約 3 成，和論文的差距從約 2 倍縮小到約 1.5 倍。</p><p>這表示用測試集挑超參數不只讓分數偏樂觀，還會挑到重訓後比較差的架構。</p><p>限制：① 和 ②、③ 沒有分開跑。固定架構只受 ③ 影響，而且除了 LSTM2D 都沒有顯著變化，所以 GA／ARO 的改善應該主要來自 ①，但無法完全排除 ② 的影響。</p>', source: SRC.results },
+  lesson: { explain: '<p>兩種模式的最終 MSE 都是選出架構後用 5 個 seed 重訓、在測試集上的平均（論文模式的最終評估本來就沒照論文做，論文的做法對應 best_fitness）。所以這頁比的是：用什麼挑架構，挑出的架構重訓後比較好。</p><p>驗證集模式改了三件事：① fitness 改用驗證集；② 搜尋加 early stopping（patience 5，監控驗證集）；③ 最終訓練加 early stopping（patience 10，只用訓練段前 90%，最後 10% 監控）。結果 GA／ARO 的最終 MSE 平均下降約 3 成，和論文的差距從約 2 倍縮小到約 1.5 倍。</p><p>這表示用測試集挑超參數不只讓分數偏樂觀，還會挑到重訓後比較差的架構。</p><p>限制：① 和 ②、③ 沒有分開跑。固定架構只受 ③ 影響，而且除了 LSTM2D 都沒有顯著變化，所以 GA／ARO 的改善應該主要來自 ①，但無法完全排除 ② 的影響。</p>', source: SRC.results },
   items: {
-    aro: { title: 'ARO：驗證集 ÷ 論文模式', explain: '<p>幾何平均 0.72、中位數 0.87；21 / 29 檔變好，Wilcoxon p = 0.053。</p>' },
-    ga: { title: 'GA：驗證集 ÷ 論文模式', explain: '<p>幾何平均 0.74、中位數 0.74；18 / 29 檔變好，Wilcoxon p = 0.022。</p>' },
-    stab: { title: '穩定度', explain: '<p>選出架構的 seed 間標準差 ÷ 平均，中位數從 0.41 / 0.44 降到 0.24 / 0.23，接近固定架構的水準。</p>' },
-    l2: { title: 'LSTM2D 變差', explain: '<p>幾何平均 1.27，29 檔中 26 檔變差（p &lt; 0.001）。固定架構不搜尋，兩種模式只差在最終訓練：驗證集模式用訓練段前 891 筆訓練，最後 100 筆（約 2021 年底）監控 val_loss，連續 10 個 epoch 沒改善就停並還原最佳權重。</p><table><tr><th>驗證集 ÷ 論文模式</th><th>幾何平均</th><th>變差檔數</th><th>p</th></tr><tr><td>LSTM1D</td><td>0.94</td><td>14 / 29</td><td>0.51</td></tr><tr><td><b>LSTM2D</b></td><td><b>1.27</b></td><td><b>26 / 29</b></td><td><b>&lt; 0.001</b></td></tr><tr><td>LSTM3D</td><td>1.02</td><td>16 / 29</td><td>0.31</td></tr><tr><td>ANN</td><td>1.07</td><td>18 / 29</td><td>0.75</td></tr></table><h3>不是「停得比較早」</h3><p>驗證集模式最終訓練實際跑的 epochs（上限 50，29 檔 × 5 seed）：</p><table><tr><th>模型</th><th>平均</th><th>中位數</th><th>跑滿 50</th></tr><tr><td>ANN</td><td>41.1</td><td>46</td><td>37%</td></tr><tr><td>LSTM1D</td><td>35.8</td><td>32</td><td>27%</td></tr><tr><td>LSTM2D</td><td>35.4</td><td>34</td><td>30%</td></tr><tr><td>LSTM3D</td><td>33.9</td><td>30</td><td>30%</td></tr></table><p>LSTM2D 停止的時間和其他模型差不多，LSTM3D 停得更早卻沒有變差，所以單純「太早停止」解釋不了。原因目前未明，需要另外實驗。</p>' },
-    opt: { title: '選出的設定', explain: '<p>搜尋時只訓練 20 epochs，學習率 0.01 收斂最快，兩種模式都以它為主。驗證集模式完全沒有選到 SGD 或 Adagrad。</p><p>58 = 29 檔 × 2 種搜尋（GA、ARO），每個選出的架構算一次。完整計數：</p><table><tr><th>optimizer / lr</th><th>論文模式</th><th>驗證集</th></tr><tr><td>Adam / 0.01</td><td>28</td><td>36</td></tr><tr><td>RMSprop / 0.01</td><td>14</td><td>13</td></tr><tr><td>Adamax / 0.01</td><td>6</td><td>3</td></tr><tr><td>RMSprop / 0.001</td><td>3</td><td>4</td></tr><tr><td>Adam / 0.001</td><td>1</td><td>2</td></tr><tr><td>Adamax / 0.001</td><td>1</td><td>0</td></tr><tr><td>RMSprop / 0.0001</td><td>1</td><td>0</td></tr><tr><td>Adagrad / 0.01</td><td>2</td><td>0</td></tr><tr><td>SGD / 0.001</td><td>1</td><td>0</td></tr><tr><td>SGD / 0.00001</td><td>1</td><td>0</td></tr></table><p>SGD、Adagrad 在 20 epochs 內不一定收斂，結果很看初始權重；論文模式用測試集挑，偶爾會挑到碰巧好的這類設定（如 P10 的 MMM、VZ），重訓後誤差暴增。</p>' },
+    aro: { title: 'ARO：驗證集模式 ÷ 論文模式', explain: '<p>幾何平均 0.72、中位數 0.87；21 / 29 檔變好，Wilcoxon p = 0.053。</p>' },
+    ga: { title: 'GA：驗證集模式 ÷ 論文模式', explain: '<p>幾何平均 0.74、中位數 0.74；18 / 29 檔變好，Wilcoxon p = 0.022。</p>' },
+    stab: { title: '穩定度', explain: '<p>選出架構的 seed 間標準差 ÷ 平均，中位數從 0.41 / 0.44 降到 0.24 / 0.23，接近論文模式下固定架構的 0.15–0.30。</p>' },
+    l2: { title: 'LSTM2D 變差', explain: '<p>幾何平均 1.27，29 檔中 26 檔變差（p &lt; 0.001）。固定架構不搜尋，兩種模式只差在最終訓練：驗證集模式用訓練段前 891 筆訓練，最後 100 筆（約 2021 年底）監控 val_loss，連續 10 個 epoch 沒改善就停並還原最佳權重。</p><table><tr><th>驗證集模式 ÷ 論文模式</th><th>幾何平均</th><th>變差檔數</th><th>p</th></tr><tr><td>LSTM1D</td><td>0.94</td><td>14 / 29</td><td>0.51</td></tr><tr><td><b>LSTM2D</b></td><td><b>1.27</b></td><td><b>26 / 29</b></td><td><b>&lt; 0.001</b></td></tr><tr><td>LSTM3D</td><td>1.02</td><td>16 / 29</td><td>0.31</td></tr><tr><td>ANN</td><td>1.07</td><td>18 / 29</td><td>0.75</td></tr></table><h3>不是「停得比較早」</h3><p>驗證集模式最終訓練實際跑的 epochs（上限 50，29 檔 × 5 seed）：</p><table><tr><th>模型</th><th>平均</th><th>中位數</th><th>跑滿 50</th></tr><tr><td>ANN</td><td>41.1</td><td>46</td><td>37%</td></tr><tr><td>LSTM1D</td><td>35.8</td><td>32</td><td>27%</td></tr><tr><td>LSTM2D</td><td>35.4</td><td>34</td><td>30%</td></tr><tr><td>LSTM3D</td><td>33.9</td><td>30</td><td>30%</td></tr></table><p>LSTM2D 停止的時間和其他模型差不多，LSTM3D 停得更早卻沒有變差，所以單純「太早停止」解釋不了。原因目前未明，需要另外實驗。</p>' },
+    opt: { title: '選出的設定', explain: '<p>搜尋時只訓練 20 epochs，學習率 0.01 收斂最快，兩種模式都以它為主。驗證集模式完全沒有選到 SGD 或 Adagrad。</p><p>58 = 29 檔 × 2 種搜尋（GA、ARO），每個選出的架構算一次。完整計數：</p><table><tr><th>optimizer / lr</th><th>論文模式</th><th>驗證集模式</th></tr><tr><td>Adam / 0.01</td><td>28</td><td>36</td></tr><tr><td>RMSprop / 0.01</td><td>14</td><td>13</td></tr><tr><td>Adamax / 0.01</td><td>6</td><td>3</td></tr><tr><td>RMSprop / 0.001</td><td>3</td><td>4</td></tr><tr><td>Adam / 0.001</td><td>1</td><td>2</td></tr><tr><td>Adamax / 0.001</td><td>1</td><td>0</td></tr><tr><td>RMSprop / 0.0001</td><td>1</td><td>0</td></tr><tr><td>Adagrad / 0.01</td><td>2</td><td>0</td></tr><tr><td>SGD / 0.001</td><td>1</td><td>0</td></tr><tr><td>SGD / 0.00001</td><td>1</td><td>0</td></tr></table><p>SGD、Adagrad 在 20 epochs 內不一定收斂，結果很看初始權重；論文模式用測試集挑，偶爾會挑到碰巧好的這類設定（如 P10 的 MMM、VZ），重訓後誤差暴增。</p>' },
     why1: { title: '為什麼比較穩定？', explain: '<p>驗證集模式的 fitness 一樣會挑到「在驗證集上碰巧好」的候選，但這份好運和測試集無關，不會讓測試成績變差；同時驗證集上表現好的架構，多半本身就比較穩定。</p>' },
     why2: { title: 'early stopping 的效果', explain: '<p>學習率 0.01 的模型在後期容易震盪，固定跑滿 50 epochs 可能停在一個較差的位置。<code>restore_best_weights=True</code> 會回到驗證 loss 最低的那個 epoch。</p>', code: fullCode('fit_model') },
   } },
@@ -351,7 +358,7 @@ const SLIDES = [
 // 12 Q2：排名（三方）
 { section: S4, phase: 'three', title: '排名：自動搜尋 ＞ 固定架構，ARO 與 GA 相當', source: 'djia_results.md §3、§8.2',
   html: `<div class="impl-body">
-    ${table('rank', ['6 個論文模型，最終 MSE', '論文報告', '我們 · 論文模式', '我們 · 驗證集'], [
+    ${table('rank', ['6 個論文模型，最終 MSE', '論文報告', '我們 · 論文模式', '我們 · 驗證集模式'], [
       ['拿第一的檔數', 'ARO 17、GA 10、1D 2', 'ARO 12、GA 11、其他 6', '<b>ARO 15、GA 13、ANN 1</b>'],
       ['平均名次 ARO / GA', '1.48 / 1.66', '2.03 / 2.34', '<b>1.66 / 1.59</b>'],
       ['平均名次 1D / 2D / 3D / ANN', '4.10 / 4.59 / 4.72 / 4.45', '3.07 / 3.55 / 5.83 / 4.17', '3.10 / 4.59 / 5.76 / 4.31'],
@@ -360,13 +367,13 @@ const SLIDES = [
     ])}
     <div style="height:18px"></div>
     <div class="grid2" style="height:180px">
-      ${card('yes', '成立：自動搜尋 ＞ 固定架構','<p>ARO 對 LSTM1D／2D／3D／ANN 分別贏 25 / 24 / 27 / 24 檔（論文模式）、26 / 29 / 29 / 27 檔（驗證集），Wilcoxon 皆 p &lt; 0.01。</p>', {tone: 'tone-green'})}
+      ${card('yes', '成立：自動搜尋 ＞ 固定架構','<p>ARO 對 LSTM1D／2D／3D／ANN 分別贏 25 / 24 / 27 / 24 檔（論文模式）、26 / 29 / 29 / 27 檔（驗證集模式），Wilcoxon 皆 p &lt; 0.01。</p>', {tone: 'tone-green'})}
       ${card('no', '沒有出現：ARO 的領先', '<p>論文中 ARO 拿第一 17 檔、GA 10 檔；我們兩種模式下 ARO 都在 15 / 29 檔勝過 GA（p = 0.80、0.55），兩者互有勝負，差異不顯著。</p>', {tone: 'tone-gold'})}
     </div></div>`,
   lesson: { explain: '<p>名次是每一檔股票在 6 個論文模型中依 MSE 排序，再取 29 檔的平均。論文的結果中，搜尋架構明顯優於固定架構，ARO 拿第一的次數最多。前者在我們兩種模式下都成立；後者沒有出現，ARO 和 GA 互有勝負。</p>', source: SRC.results },
   items: {
-    rank: { title: '排名比較', explain: '<p>方向和論文一致：ARO、GA 排前兩名，LSTM3D 最後。論文模式的 GA／ARO 平均名次（2.03 / 2.34）比論文差，有 6 檔被固定架構贏過，原因是搜尋挑到重訓後不穩定的架構。</p><p>驗證集模式的 ARO／GA 平均名次（1.66 / 1.59）和論文（1.48 / 1.66）最接近。</p>' },
-    yes: { title: 'Wilcoxon 檢定', explain: '<p>Wilcoxon signed-rank 檢定把 29 檔的 MSE 兩兩配對，檢查差值的中位數是否為 0。不假設常態分布，適合這種跨股票、數值尺度差很多的比較。p 是「假設兩者一樣好時，看到這麼懸殊結果的機率」，p &lt; 0.05 視為顯著；計算步驟見 P13 的「ARO vs GA」表格。</p><table><tr><th>ARO vs</th><th>論文模式</th><th>驗證集</th></tr><tr><td>LSTM1D</td><td>25 檔，p=0.006</td><td>26 檔，p&lt;0.001</td></tr><tr><td>LSTM2D</td><td>24 檔，p=0.003</td><td>29 檔，p&lt;0.001</td></tr><tr><td>LSTM3D</td><td>27 檔，p&lt;0.001</td><td>29 檔，p&lt;0.001</td></tr><tr><td>ANN</td><td>24 檔，p&lt;0.001</td><td>27 檔，p&lt;0.001</td></tr></table>' },
+    rank: { title: '排名比較', explain: '<p>方向和論文一致：ARO、GA 排前兩名，LSTM3D 最後。論文模式的 GA／ARO 平均名次（2.03 / 2.34）比論文差，有 6 檔被固定架構贏過，原因是搜尋挑到重訓後不穩定的架構。</p><p>驗證集模式的 ARO／GA 平均名次（1.66 / 1.59）和論文（1.48 / 1.66）最接近。</p><table><tr><th>拿第一（MSE）</th><th>論文報告</th><th>論文模式</th><th>驗證集模式</th></tr><tr><td>LSTM-ARO</td><td>17</td><td>12</td><td>15</td></tr><tr><td>LSTM-GA</td><td>10</td><td>11</td><td>13</td></tr><tr><td>LSTM1D</td><td>2</td><td>2</td><td>0</td></tr><tr><td>LSTM2D</td><td>0</td><td>3</td><td>0</td></tr><tr><td>LSTM3D</td><td>0</td><td>0</td><td>0</td></tr><tr><td>ANN</td><td>0</td><td>1</td><td>1</td></tr></table><p>論文報告欄為 Table 7 扣掉 WBA 後的 29 檔。</p>' },
+    yes: { title: 'Wilcoxon 檢定', explain: '<p>Wilcoxon signed-rank 檢定把 29 檔的 MSE 兩兩配對，檢查差值的中位數是否為 0。不假設常態分布，適合這種跨股票、數值尺度差很多的比較。p 是「假設兩者一樣好時，看到這麼懸殊結果的機率」，p &lt; 0.05 視為顯著；計算步驟見 P13 的「ARO vs GA」表格。</p><table><tr><th>ARO vs</th><th>論文模式</th><th>驗證集模式</th></tr><tr><td>LSTM1D</td><td>25 檔，p=0.006</td><td>26 檔，p&lt;0.001</td></tr><tr><td>LSTM2D</td><td>24 檔，p=0.003</td><td>29 檔，p&lt;0.001</td></tr><tr><td>LSTM3D</td><td>27 檔，p&lt;0.001</td><td>29 檔，p&lt;0.001</td></tr><tr><td>ANN</td><td>24 檔，p&lt;0.001</td><td>27 檔，p&lt;0.001</td></tr></table>' },
     no: { title: 'ARO vs GA', explain: '<p>兩種模式都是 15 / 29 檔，p = 0.80 與 0.55。在相同的初始族群與評估次數下，ARO 和 GA 找到的架構品質沒有顯著差別。用論文 Table 7 的數字做同樣的檢定，ARO 對 GA 為 17 / 29（p = 0.27），也不顯著。</p>' },
   } },
 
@@ -383,7 +390,7 @@ const SLIDES = [
     ${table('vs', ['驗證集模式，最終 MSE', '>10 × 10', '>15 × 15'], [
       ['ARO 勝過 GA 的檔數', '15 / 29', '10 / 29（1 檔平手）'],
       ['Wilcoxon p（ARO vs GA）', '0.55', '0.09'],
-      ['6 個論文模型中拿第一 ARO / GA', '15 / 13', '11 / 16'],
+      ['6 個論文模型中拿第一 ARO / GA', '15 / 13', '10 / 16'],
       ['ARO 勝過 LSTM1D／2D／3D／ANN', '26 / 29 / 29 / 27', '26 / 29 / 29 / 26'],
       {hl: true, cells: ['勝過 NAIVE 的檔數', '0 / 29', '0 / 29']},
     ], {cls: 'fill', style: 'flex:1'})}
@@ -397,7 +404,7 @@ const SLIDES = [
     aro: { title: 'ARO：15 × 15 ÷ 10 × 10', explain: '<p>最終 MSE 幾何平均 0.92，只有 14 / 29 檔變好，p = 0.23。</p><p>搜尋時驗證集的最佳 fitness 有 25 / 29 檔變低，但測試誤差沒有跟著下降：更大的搜尋找到了在驗證集上更好的架構，這個優勢沒有完全帶到測試集。變差最多的是 INTC（論文的 2.69 倍 → 12.0 倍）與 NKE（1.18 → 2.64）。</p>' },
     gar: { title: 'GA ÷ 論文', explain: '<p>29 檔幾何平均 1.48 → 1.27，中位數 1.31 → 1.12；比論文好的檔數 7 → 9。三種設定中最接近論文的一組。</p>' },
     aror: { title: 'ARO ÷ 論文', explain: '<p>29 檔幾何平均 1.58 → 1.46，中位數 1.36 → 1.32；比論文好的檔數 8 → 6。</p><p>15 × 15 選出的架構：24 / 29 檔只有 1 層 LSTM，28 / 29 檔學習率 0.01。</p>' },
-    vs: { title: 'ARO vs GA', explain: '<p>四個指標的趨勢相同：15 × 15 時 GA 在 6 個論文模型中拿第一 14–16 檔，ARO 11–13 檔。</p><p>TRV 平手是因為兩者選到同一個架構，最終訓練的 seed 也相同，所以 MSE 完全一樣。</p><h3>Wilcoxon p 是什麼？</h3><p>p 值：假設 ARO 和 GA 其實一樣好，看到「至少這麼懸殊」結果的機率。p &lt; 0.05 通常稱為顯著；p 越大，越沒有證據說兩者不同。</p><h3>p 怎麼算（驗證集 10 × 10，ARO vs GA）</h3><ol><li>每檔算差值 d = ARO 的 MSE − GA 的 MSE，共 29 個。</li><li>依 |d| 由小到大排名次：KO ≈0 → 1、JNJ −0.07 → 2、WMT +0.16 → 3 … CVX +66.53 → 29。</li><li>正負分開加總名次：ARO 較好的 15 檔 R⁻ = 189，GA 較好的 14 檔 R⁺ = 246。檢定統計量 W = 189。</li><li>若兩者一樣好，每檔的正負就像丟硬幣，29 檔共 2²⁹ ≈ 5.4 億種組合，W 平均 = n(n+1)/4 = 217.5。</li><li>這些組合中，W 偏離 217.5 至少和 189 一樣多的比例（兩側都算）= <b>p = 0.55</b>。scipy 逐一精確計算。</li></ol><p>直觀來看：標準差約 46.3，189 只偏離 0.6 個標準差，兩者一樣好時這種結果很常見。用名次而不是原始 MSE，是因為各股票的 MSE 尺度差很多（VZ 約 0.7、GS 約 80），也不必假設常態分布。只數勝場（15 比 14）會忽略差距大小：GA 贏的 CVX、UNH、MSFT 差距大、名次高，所以 R⁺ 反而比較大。</p>' },
+    vs: { title: 'ARO vs GA', explain: '<p>四個指標的趨勢相同：15 × 15 時 GA 在 6 個論文模型中拿第一 14–16 檔，ARO 10–12 檔（TRV 平手不計入）。</p><table><tr><th>拿第一（15 × 15）</th><th>ARO</th><th>GA</th><th>ANN</th></tr><tr><td>MSE</td><td>10</td><td>16</td><td>2</td></tr><tr><td>MAE</td><td>12</td><td>14</td><td>2</td></tr><tr><td>MAPE</td><td>11</td><td>16</td><td>1</td></tr><tr><td>R²</td><td>10</td><td>16</td><td>2</td></tr></table><p>每列合計 28 檔，另 1 檔（TRV）ARO 與 GA 平手。</p><p>TRV 平手是因為兩者選到同一個架構，最終訓練的 seed 也相同，所以 MSE 完全一樣。</p><h3>Wilcoxon p 是什麼？</h3><p>p 值：假設 ARO 和 GA 其實一樣好，看到「至少這麼懸殊」結果的機率。p &lt; 0.05 通常稱為顯著；p 越大，越沒有證據說兩者不同。</p><h3>p 怎麼算（驗證集模式 10 × 10，ARO vs GA）</h3><ol><li>每檔算差值 d = ARO 的 MSE − GA 的 MSE，共 29 個。</li><li>依 |d| 由小到大排名次：KO ≈0 → 1、JNJ −0.07 → 2、WMT +0.16 → 3 … CVX +66.53 → 29。</li><li>正負分開加總名次：ARO 較好的 15 檔 R⁻ = 189，GA 較好的 14 檔 R⁺ = 246。檢定統計量 W = 189。</li><li>若兩者一樣好，每檔的正負就像丟硬幣，29 檔共 2²⁹ ≈ 5.4 億種組合，W 平均 = n(n+1)/4 = 217.5。</li><li>這些組合中，W 偏離 217.5 至少和 189 一樣多的比例（兩側都算）= <b>p = 0.55</b>。scipy 逐一精確計算。</li></ol><p>直觀來看：標準差約 46.3，189 只偏離 0.6 個標準差，兩者一樣好時這種結果很常見。用名次而不是原始 MSE，是因為各股票的 MSE 尺度差很多（VZ 約 0.7、GS 約 80），也不必假設常態分布。只數勝場（15 比 14）會忽略差距大小：GA 贏的 CVX、UNH、MSFT 差距大、名次高，所以 R⁺ 反而比較大。</p>' },
     flip: { title: '勝出者的變動', explain: '<table><tr><th>10 × 10 → 15 × 15</th><th>檔數</th><th>股票</th></tr><tr><td>ARO → GA</td><td>11</td><td>AAPL AXP BA CSCO DIS HD HON IBM INTC NKE V</td></tr><tr><td>GA → ARO</td><td>6</td><td>AMGN CRM GS KO MCD PG</td></tr><tr><td>GA → 平手</td><td>1</td><td>TRV</td></tr><tr><td>都是 ARO</td><td>4</td><td>CAT DOW JNJ JPM</td></tr><tr><td>都是 GA</td><td>7</td><td>CVX MMM MRK MSFT UNH VZ WMT</td></tr></table><p>GA 與 ARO 每檔只搜尋一次（各一個演算法 seed），單一檔的勝負有很大的運氣成分；要比較演算法本身，需要同一檔用多個 seed 重複搜尋。</p>' },
     same: { title: '結論不變', explain: '<p>加大搜尋讓數字更接近論文，但沒有改變任何結論。考量每多一級預算的時間成本（15 × 15 約為 10 × 10 的 2 倍，25 × 25 估計再 2.5 倍），報告以 10 × 10 為主要結果，15 × 15 作為補充驗證。</p>' },
   } },
@@ -419,7 +426,7 @@ const SLIDES = [
   items: {
     chart: { title: 'MSFT 預測圖', explain: '<p>NAIVE 的線就是實際價格往右平移一天。LSTM-ARO 的預測比較平滑：它從 20 天的價格學到「近期平均」，所以在急漲急跌時反應較慢，誤差反而比單純沿用昨天價格大。</p>' },
     win: { title: 'NAIVE 全勝', explain: '<p>7 個模型一起排名時，NAIVE 在 29 檔的 MSE、MAE、MAPE、R² 都排第一。</p>' },
-    mape: { title: 'MAPE 比較（論文模式）', explain: '<p>平均 MAPE：NAIVE 1.41%、LSTM-GA 3.23%、LSTM1D 3.61%、LSTM-ARO 3.67%、ANN 3.93%、LSTM2D 4.08%、LSTM3D 5.28%。</p>' },
+    mape: { title: 'MAPE 與 MAE 比較', explain: '<table><tr><th rowspan="2">模型</th><th colspan="2">平均 MAPE</th><th colspan="2">平均 MAE（美元）</th></tr><tr><th>論文模式</th><th>驗證集模式</th><th>論文模式</th><th>驗證集模式</th></tr><tr><td>NAIVE</td><td>1.41%</td><td>1.41%</td><td>2.31</td><td>2.31</td></tr><tr><td>LSTM-GA</td><td>3.23%</td><td>2.64%</td><td>4.81</td><td>3.99</td></tr><tr><td>LSTM-ARO</td><td>3.67%</td><td>2.73%</td><td>5.27</td><td>4.30</td></tr><tr><td>LSTM1D</td><td>3.61%</td><td>3.51%</td><td>5.88</td><td>5.31</td></tr><tr><td>ANN</td><td>3.93%</td><td>3.92%</td><td>6.49</td><td>6.08</td></tr><tr><td>LSTM2D</td><td>4.08%</td><td>4.53%</td><td>5.97</td><td>6.90</td></tr><tr><td>LSTM3D</td><td>5.28%</td><td>5.34%</td><td>8.09</td><td>8.18</td></tr></table><p>29 檔的算術平均。NAIVE 不需訓練，兩種模式相同。</p>' },
     paperaro: { title: '和論文數字比較', explain: '<p>我們把論文 Table 7 的 LSTM-ARO MSE 逐格抄錄（<code>data/paper_tables.csv</code>），NAIVE 的 MSE 在 29 檔都比它低。所以即使接受論文偏樂觀的數字，LSTM-ARO 也沒有贏過 NAIVE。</p>' },
   } },
 
@@ -432,8 +439,8 @@ const SLIDES = [
   </div>`,
   lesson: { explain: '<p>把每個模型的 MSE 除以同一檔 NAIVE 的 MSE，可以排除股價水準的差異（高價股的 MSE 本來就大）。驗證集模式讓 GA／ARO 更接近 NAIVE，但仍差將近 3 倍。</p>', source: SRC.results },
   items: {
-    naiveratio: { title: 'MSE ÷ NAIVE', explain: '<table><tr><th>模型</th><th>論文模式</th><th>驗證集</th></tr><tr><td>LSTM-GA</td><td>3.78</td><td>2.79</td></tr><tr><td>LSTM-ARO</td><td>4.08</td><td>2.94</td></tr><tr><td>LSTM1D</td><td>5.16</td><td>4.87</td></tr><tr><td>ANN</td><td>6.31</td><td>6.78</td></tr><tr><td>LSTM2D</td><td>6.03</td><td>7.64</td></tr><tr><td>LSTM3D</td><td>10.33</td><td>10.57</td></tr></table>' },
-    r2: { title: '為什麼 R² 很高還是輸？', explain: '<p>R² 是和「預測整段測試期的平均價格」比。股價在測試期內波動很大，所以只要預測值大致跟著走，R² 就很高。</p><p>平均 R²：NAIVE 0.952；論文模式 LSTM-GA 0.774、LSTM1D 0.737、LSTM2D 0.722、LSTM-ARO 0.697；驗證集模式 LSTM-GA 0.871、LSTM-ARO 0.842。</p>' },
+    naiveratio: { title: 'MSE ÷ NAIVE', explain: '<table><tr><th>模型</th><th>論文模式</th><th>驗證集模式</th></tr><tr><td>LSTM-GA</td><td>3.78</td><td>2.79</td></tr><tr><td>LSTM-ARO</td><td>4.08</td><td>2.94</td></tr><tr><td>LSTM1D</td><td>5.16</td><td>4.87</td></tr><tr><td>ANN</td><td>6.31</td><td>6.78</td></tr><tr><td>LSTM2D</td><td>6.03</td><td>7.64</td></tr><tr><td>LSTM3D</td><td>10.33</td><td>10.57</td></tr></table>' },
+    r2: { title: '為什麼 R² 很高還是輸？', explain: '<p>R² 是和「預測整段測試期的平均價格」比。股價在測試期內波動很大，所以只要預測值大致跟著走，R² 就很高。</p><table><tr><th>平均 R²</th><th>論文模式</th><th>驗證集模式</th></tr><tr><td>NAIVE</td><td>0.952</td><td>0.952</td></tr><tr><td>LSTM-GA</td><td>0.774</td><td>0.871</td></tr><tr><td>LSTM-ARO</td><td>0.697</td><td>0.842</td></tr><tr><td>LSTM1D</td><td>0.737</td><td>0.772</td></tr><tr><td>LSTM2D</td><td>0.722</td><td>0.624</td></tr><tr><td>ANN</td><td>0.662</td><td>0.644</td></tr><tr><td>LSTM3D</td><td>0.420</td><td>0.466</td></tr></table>' },
   } },
 
 // 16 結論
@@ -462,17 +469,14 @@ const body = $('#drawerBody');
 function widgetBox(html) { const d = document.createElement('div'); d.className = 'widget'; d.innerHTML = html; body.append(d); return d; }
 const WIDGETS = {
   p15() {
-    const C = ['#9fb0c8', '#0b9d98', '#20314e'], N = ['論文模式', '驗證集 10 × 10', '驗證集 15 × 15'];
-    const rows = [['LSTM1D', .93, .87, .87], ['LSTM2D', .92, 1.17, 1.17], ['ANN', 1.10, 1.18, 1.18], ['LSTM3D', 1.46, 1.49, 1.49], ['LSTM-GA', 2.00, 1.48, 1.27], ['LSTM-ARO', 2.19, 1.58, 1.46]];
-    const max = 2.4, x = v => (v / max * 100).toFixed(1);
-    widgetBox(`<strong>我們 ÷ 論文的 MSE：三種設定</strong><p>29 檔幾何平均；紅色虛線 = 1.00（和論文一致）。固定架構不受搜尋預算影響，15 × 15 沿用驗證集 10 × 10 的結果。</p>
-      <div class="legend" style="margin:10px 0 12px;display:flex;flex-wrap:wrap;gap:12px;font-size:12px">${N.map((n, i) => `<span><i style="display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:${C[i]}"></i>${n}</span>`).join('')}</div>
-      ${rows.map(([n, ...v]) => `<div style="display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:center;margin:0 0 12px;font-size:12px"><b>${n}</b><div style="position:relative;display:grid;gap:3px"><span style="position:absolute;top:-3px;bottom:-3px;left:${(x(1) * .82).toFixed(1)}%;border-left:2px dashed #c2434a;z-index:1"></span>${v.map((y, i) => `<div style="display:flex;align-items:center;gap:6px"><div style="flex:none;width:82%;display:flex;align-items:center;gap:6px"><i style="display:block;flex:none;height:11px;border-radius:2px;width:${x(y)}%;background:${C[i]}"></i><span>${y.toFixed(2)}</span></div></div>`).join('')}</div></div>`).join('')}`);
+    widgetBox(`<strong>我們 ÷ 論文的 MSE：三種設定</strong><p>29 檔幾何平均；紅色虛線 = 1.00（和論文一致）。固定架構不受搜尋預算影響，15 × 15 沿用驗證集模式 10 × 10 的結果。</p>${ratioChart(['論文模式', '驗證集模式 10 × 10', '驗證集模式 15 × 15'], ['#9fb0c8', '#0b9d98', '#20314e'],
+      [['LSTM1D', .93, .87, .87], ['LSTM2D', .92, 1.17, 1.17], ['ANN', 1.10, 1.18, 1.18], ['LSTM3D', 1.46, 1.49, 1.49], ['LSTM-GA', 2.00, 1.48, 1.27], ['LSTM-ARO', 2.19, 1.58, 1.46]], 2.4)}`);
   },
+
   perTicker() {
     const d = widgetBox(`<strong>逐檔 MSE：論文 vs 我們</strong><p>每張小圖各自的縱軸。WMT 已 × 9 換算分割。</p>
       <label>模型</label><select id="pm"><option>LSTM-ARO</option><option>LSTM-GA</option></select>
-      <label>排序</label><select id="ps"><option value="ticker">論文 Table 7 的順序</option><option value="gap">論文模式 ÷ 論文（落差大的在前）</option><option value="fix">驗證集帶來的改善（改善多的在前）</option></select>
+      <label>排序</label><select id="ps"><option value="ticker">論文 Table 7 的順序</option><option value="gap">論文模式 ÷ 論文（落差大的在前）</option><option value="fix">驗證集模式帶來的改善（改善多的在前）</option></select>
       <div class="legend" style="margin:14px 0 6px">${PER_NAMES.map((n, i) => `<span><i style="background:${PER_COLORS[i]}"></i>${n}</span>`).join('')}</div>
       <div id="pgrid" class="lab-mini-grid"></div><div id="ptab" style="margin-top:14px"></div>`);
     function update() {
